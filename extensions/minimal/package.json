@@ -1,0 +1,30 @@
+{
+  "name": "@saadjs/pi-minimal",
+  "version": "0.0.1",
+  "description": "Hide tool output in Pi and show elapsed time, tool count and the active tool in the spinner.",
+  "keywords": [
+    "extension",
+    "minimal",
+    "pi",
+    "pi-package",
+    "tui"
+  ],
+  "license": "MIT",
+  "files": [
+    "index.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.10.0"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

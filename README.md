@@ -13,6 +13,7 @@ Monorepo for my pi packages, published as scoped npm packages (`@saadjs/*`) usin
 - `extensions/git-status` → `@saadjs/pi-git-status`
 - `extensions/keep-awake` → `@saadjs/pi-keep-awake`
 - `extensions/last-model` → `@saadjs/pi-last-model`
+- `extensions/minimal` → `@saadjs/pi-minimal`
 - `extensions/notify` → `@saadjs/pi-notify`
 - `extensions/status` → `@saadjs/pi-status`
 - `extensions/stash` → `@saadjs/pi-stash`
