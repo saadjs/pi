@@ -1,0 +1,29 @@
+{
+  "name": "@saadjs/pi-last-model",
+  "version": "0.0.1",
+  "description": "Keep the current model across /new and switch back with /default-model",
+  "keywords": [
+    "extension",
+    "model",
+    "pi",
+    "pi-package"
+  ],
+  "license": "MIT",
+  "files": [
+    "index.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=1.10.0"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
