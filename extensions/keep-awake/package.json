@@ -1,0 +1,33 @@
+{
+  "name": "@saadjs/pi-keep-awake",
+  "version": "0.1.0",
+  "description": "Prevent idle sleep on macOS while Pi is working",
+  "keywords": [
+    "extension",
+    "macos",
+    "pi",
+    "pi-package",
+    "sleep"
+  ],
+  "license": "MIT",
+  "files": [
+    "index.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=0.80.4"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
