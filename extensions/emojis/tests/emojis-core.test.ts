@@ -226,26 +226,26 @@ describe("emoji matching", () => {
 });
 
 describe("emoji completion replacement", () => {
-  it("replaces only the active token without adding a space", () => {
+  it("adds a trailing space and places the cursor after it", () => {
     const item = suggestions(":thumbs").find((suggestion) => suggestion.label === "thumbs_up")!;
     assert.deepEqual(
       applyEmojiCompletion(["hello :thumbs"], 0, "hello :thumbs".length, item, ":thumbs"),
       {
-        lines: ["hello 👍"],
+        lines: ["hello 👍 "],
         cursorLine: 0,
-        cursorCol: "hello 👍".length,
+        cursorCol: "hello 👍 ".length,
       },
     );
   });
 
-  it("preserves text after the cursor", () => {
+  it("moves past an existing space without duplicating it", () => {
     const item = suggestions(":tada:")[0]!;
     const line = "before :tada: after";
     const cursorCol = "before :tada:".length;
     assert.deepEqual(applyEmojiCompletion([line], 0, cursorCol, item, ":tada:"), {
       lines: ["before 🎉 after"],
       cursorLine: 0,
-      cursorCol: "before 🎉".length,
+      cursorCol: "before 🎉 ".length,
     });
   });
 
@@ -254,9 +254,9 @@ describe("emoji completion replacement", () => {
     const lines = ["first", "second :rocket:", "third"];
     const cursorCol = lines[1]!.length;
     const result = applyEmojiCompletion(lines, 1, cursorCol, item, ":rocket:");
-    assert.deepEqual(result.lines, ["first", "second 🚀", "third"]);
+    assert.deepEqual(result.lines, ["first", "second 🚀 ", "third"]);
     assert.equal(result.cursorLine, 1);
-    assert.equal(result.cursorCol, "second 🚀".length);
+    assert.equal(result.cursorCol, "second 🚀 ".length);
   });
 });
 

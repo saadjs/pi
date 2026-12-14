@@ -117,8 +117,10 @@ export function applyEmojiCompletion(
   const line = lines[cursorLine] ?? "";
   const before = line.slice(0, cursorCol - prefix.length);
   const newLines = [...lines];
-  newLines[cursorLine] = before + item.value + line.slice(cursorCol);
-  return { lines: newLines, cursorLine, cursorCol: before.length + item.value.length };
+  const after = line.slice(cursorCol);
+  const separator = /^[ \t]/.test(after) ? "" : " ";
+  newLines[cursorLine] = before + item.value + separator + after;
+  return { lines: newLines, cursorLine, cursorCol: before.length + item.value.length + 1 };
 }
 
 export function replaceClosedShortcodes(index: EmojiIndex, text: string): string {
