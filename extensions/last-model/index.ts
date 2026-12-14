@@ -1,7 +1,14 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 // Pi creates a new extension instance for each session.
-let pending: { provider: string; id: string; target?: string } | undefined;
+type Handoff = {
+  provider: string;
+  id: string;
+  thinkingLevel: ReturnType<ExtensionAPI["getThinkingLevel"]>;
+  target?: string;
+};
+
+let pending: Handoff | undefined;
 
 export default function (pi: ExtensionAPI) {
   async function select(ctx: ExtensionContext, provider: string, id: string) {
@@ -15,7 +22,12 @@ export default function (pi: ExtensionAPI) {
   pi.on("session_shutdown", (event, ctx) => {
     if (event.reason !== "new" || !ctx.model) return;
     const { provider, id } = ctx.model;
-    pending = { provider, id, target: event.targetSessionFile };
+    pending = {
+      provider,
+      id,
+      thinkingLevel: pi.getThinkingLevel(),
+      target: event.targetSessionFile,
+    };
   });
 
   pi.on("session_start", async (event, ctx) => {
@@ -25,9 +37,9 @@ export default function (pi: ExtensionAPI) {
       pending.target !== ctx.sessionManager.getSessionFile()
     )
       return;
-    const { provider, id } = pending;
+    const { provider, id, thinkingLevel } = pending;
     pending = undefined;
-    await select(ctx, provider, id);
+    if (await select(ctx, provider, id)) pi.setThinkingLevel(thinkingLevel);
   });
 
   pi.registerCommand("default-model", {

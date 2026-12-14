@@ -1,6 +1,6 @@
 {
   "name": "@saadjs/pi-last-model",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Keep the current model across /new and switch back with /default-model",
   "keywords": [
     "extension",
