@@ -1,6 +1,6 @@
 {
   "name": "@saadjs/pi-minimal",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Hide tool output in Pi and show elapsed time, tool count and the active tool in the spinner.",
   "keywords": [
     "extension",

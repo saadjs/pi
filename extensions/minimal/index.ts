@@ -62,8 +62,10 @@ export default function minimal(pi: ExtensionAPI) {
     updateSpinner(ctx);
   });
 
-  pi.on("tool_execution_start", ({ toolCallId, toolName }, ctx) => {
+  pi.on("tool_execution_start", ({ toolCallId, toolName, parentToolCallId }, ctx) => {
     if (started === undefined) return;
+    // The parent call already returned: this is background work, such as a subagent's.
+    if (parentToolCallId && !active.has(parentToolCallId)) return;
     count++;
     active.set(toolCallId, toolName);
     updateSpinner(ctx);
