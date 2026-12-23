@@ -1,7 +1,7 @@
 {
   "name": "@saadjs/pi-subagent",
-  "version": "0.0.2",
-  "description": "One tiny tool that lets Pi delegate tasks to parallel subagents",
+  "version": "0.0.3",
+  "description": "Let Pi delegate tasks to parallel background subagents",
   "keywords": [
     "extension",
     "parallel",
@@ -23,6 +23,7 @@
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",
     "@earendil-works/pi-coding-agent": "^1.11.0",
+    "@earendil-works/pi-tui": "*",
     "typebox": "*"
   },
   "pi": {
