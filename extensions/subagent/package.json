@@ -1,0 +1,33 @@
+{
+  "name": "@saadjs/pi-subagent",
+  "version": "0.0.1",
+  "description": "One tiny tool that lets Pi delegate tasks to parallel subagents",
+  "keywords": [
+    "extension",
+    "parallel",
+    "pi",
+    "pi-package",
+    "subagent",
+    "subagents"
+  ],
+  "license": "MIT",
+  "files": [
+    "index.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "^1.11.0",
+    "typebox": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
