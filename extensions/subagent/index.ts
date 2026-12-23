@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   createAgentSession,
+  createCodemodeExtension,
+  createToolSearchExtension,
   DefaultResourceLoader,
   getAgentDir,
   SessionManager,
@@ -11,6 +13,8 @@ import {
   truncateHead,
   type ExtensionAPI,
   type ExtensionContext,
+  type ExtensionToolContext,
+  type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
@@ -32,7 +36,31 @@ function resolveModel(name: string, ctx: ExtensionContext) {
   throw new Error(`Unknown model or unsupported effort "${name}". Models: ${ids}`);
 }
 
+// Calls run in the parent, so they share its MCP connections and pass its permission checks.
+function borrowTools(
+  pi: ExtensionAPI,
+  ctx: ExtensionToolContext,
+  snippets: Record<string, string>,
+): ToolDefinition[] {
+  const infos = new Map(pi.getAllTools().map((info) => [info.name, info]));
+  return ctx.tools.map((tool) => ({
+    ...tool,
+    ...infos.get(tool.name)!,
+    promptSnippet: snippets[tool.name],
+    async execute(_id, args, signal, onUpdate) {
+      const { result, isError } = await ctx.executeTool(tool.name, args, { signal, onUpdate });
+      // Pi already adds the usage of nested calls to the parent.
+      return { ...result, usage: undefined, isError };
+    },
+  }));
+}
+
 export default function subagent(pi: ExtensionAPI) {
+  let snippets: Record<string, string> = {};
+  pi.on("before_agent_start", (event) => {
+    snippets = event.systemPromptOptions.toolSnippets;
+  });
+
   // Everything declared here is static: it is part of the parent's cached prompt prefix.
   pi.registerTool({
     name: "subagent",
@@ -61,6 +89,7 @@ export default function subagent(pi: ExtensionAPI) {
         agentDir,
         settingsManager,
         noExtensions: true,
+        extensionFactories: [createCodemodeExtension(), createToolSearchExtension()],
         appendSystemPrompt: [
           "You are a subagent. Nobody can answer questions, so make reasonable assumptions. Only your final message is returned to the caller: make it complete and concise.",
         ],
@@ -72,12 +101,14 @@ export default function subagent(pi: ExtensionAPI) {
         modelRuntime: ctx.modelRegistry["runtime"],
         model,
         thinkingLevel,
-        // Respects limits such as `pi --tools read`. Extension tools are not loaded, so their names are ignored.
-        tools: pi.getActiveTools(),
+        customTools: borrowTools(pi, ctx, snippets),
         settingsManager,
         resourceLoader,
         sessionManager: SessionManager.inMemory(cwd),
       });
+
+      // Same tools as the parent, except those that cannot be borrowed, such as `subagent` itself.
+      session.setActiveToolsByName(pi.getActiveTools());
 
       let calls = 0;
       session.subscribe((event) => {

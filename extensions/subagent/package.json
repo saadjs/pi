@@ -1,6 +1,6 @@
 {
   "name": "@saadjs/pi-subagent",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "One tiny tool that lets Pi delegate tasks to parallel subagents",
   "keywords": [
     "extension",

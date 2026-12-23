@@ -25,9 +25,9 @@ pi install npm:@saadjs/pi-subagent
 ## How it works
 
 - **Same setup:** a subagent uses the parent's credentials and working directory, plus your context files and skills.
-- **No extra tools:** it gets the built-in tools active in the parent, and cannot start subagents itself.
+- **Same tools:** built-in, extension and MCP tools, including through `codemode`. Calls run in the parent, so MCP servers are not started again, and permission extensions and limits such as `--tools read` still apply. Subagents cannot start subagents.
 - **Cache-friendly:** the tool definition never changes, and results are appended like any other tool result, so the parent's cached prompt stays valid.
 - **Costs are counted:** subagent responses show up in the footer and `/session`.
 - **Esc stops everything:** aborting the parent aborts its subagents.
 
-Subagents run in-process and are not saved as sessions. Extensions are not loaded in them, so extension and MCP tools are unavailable and **permission-gate extensions do not see their tool calls**.
+Subagents run in-process and are not saved as sessions. Your other extensions are not loaded inside them, only their tools are shared. Parallel subagents share stateful tools too, such as one browser behind an MCP server.
