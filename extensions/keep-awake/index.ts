@@ -12,6 +12,8 @@ export function registerKeepAwake(pi: ExtensionAPI, acquire: () => () => void) {
   let release: (() => void) | undefined;
   let renewal: NodeJS.Timeout | undefined;
   let grace: NodeJS.Timeout | undefined;
+  let working = false;
+  let subagents = 0;
 
   function stop() {
     clearTimeout(grace);
@@ -20,22 +22,39 @@ export function registerKeepAwake(pi: ExtensionAPI, acquire: () => () => void) {
     release = undefined;
   }
 
-  pi.on("agent_start", () => {
+  function update() {
     clearTimeout(grace);
+    if (!working && !subagents) {
+      if (release) grace = setTimeout(stop, 30_000).unref();
+      return;
+    }
     if (release) return;
     release = acquire();
     renewal = setInterval(() => {
       release?.();
       release = acquire();
     }, 240_000).unref();
-  });
+  }
 
+  pi.on("agent_start", () => {
+    working = true;
+    update();
+  });
   pi.on("agent_settled", () => {
-    clearTimeout(grace);
-    if (release) grace = setTimeout(stop, 30_000).unref();
+    working = false;
+    update();
+  });
+  // Sent by @saadjs/pi-subagent with the number of background subagents.
+  const unsubscribe = pi.events.on("subagents", (count) => {
+    subagents = count as number;
+    update();
   });
 
-  pi.on("session_shutdown", stop);
+  pi.on("session_shutdown", () => {
+    // Subagents still report while they shut down, which must not acquire again.
+    unsubscribe();
+    stop();
+  });
 }
 
 export default function (pi: ExtensionAPI) {
